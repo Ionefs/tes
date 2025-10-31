@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kuis Pilihan Ganda</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      padding: 20px;
+    }
+    .quiz-container {
+      background: white;
+      border-radius: 10px;
+      max-width: 600px;
+      margin: auto;
+      padding: 30px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h2 {
+      text-align: center;
+    }
+    .question {
+      margin-bottom: 20px;
+      font-weight: bold;
+    }
+    .options label {
+      display: block;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    #timer {
+      font-weight: bold;
+      color: red;
+      text-align: right;
+      margin-bottom: 10px;
+    }
+    button {
+      padding: 10px 20px;
+      background: #007bff;
+      border: none;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="quiz-container">
+    <h2>Kuis Pengetahuan Umum</h2>
+    <div id="timer">Waktu: 02:00</div>
+    <div id="quiz"></div>
+    <button id="nextBtn">Soal Berikutnya</button>
+    <div id="result" style="display:none; text-align:center; margin-top:20px;"></div>
+  </div>
+
+  <script>
+    const quizData = [
+      {
+        question: "1. Ibukota Indonesia adalah ...",
+        options: ["Surabaya", "Jakarta", "Bandung", "Medan"],
+        answer: "Jakarta"
+      },
+      {
+        question: "2. Gunung tertinggi di Indonesia adalah ...",
+        options: ["Semeru", "Rinjani", "Puncak Jaya", "Bromo"],
+        answer: "Puncak Jaya"
+      },
+      {
+        question: "3. Lambang negara Indonesia adalah ...",
+        options: ["Singa", "Elang", "Garuda", "Rajawali"],
+        answer: "Garuda"
+      },
+      {
+        question: "4. Proklamasi kemerdekaan Indonesia dibacakan pada tahun ...",
+        options: ["1942", "1945", "1949", "1950"],
+        answer: "1945"
+      },
+      {
+        question: "5. Jumlah provinsi di Indonesia saat ini adalah ...",
+        options: ["34", "35", "37", "38"],
+        answer: "38"
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let timeLeft = 120; // 2 menit = 120 detik
+    const quizContainer = document.getElementById('quiz');
+    const nextBtn = document.getElementById('nextBtn');
+    const timerDisplay = document.getElementById('timer');
+    const resultDisplay = document.getElementById('result');
+
+    function loadQuestion() {
+      const q = quizData[currentQuestion];
+      quizContainer.innerHTML = `
+        <div class="question">${q.question}</div>
+        <div class="options">
+          ${q.options.map(opt => `
+            <label>
+              <input type="radio" name="answer" value="${opt}"> ${opt}
+            </label>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function checkAnswer() {
+      const selected = document.querySelector('input[name="answer"]:checked');
+      if (selected) {
+        if (selected.value === quizData[currentQuestion].answer) {
+          score++;
+        }
+        currentQuestion++;
+        if (currentQuestion < quizData.length) {
+          loadQuestion();
+        } else {
+          endQuiz();
+        }
+      } else {
+        alert("Pilih salah satu jawaban dulu!");
+      }
+    }
+
+    function endQuiz() {
+      clearInterval(timer);
+      quizContainer.style.display = 'none';
+      nextBtn.style.display = 'none';
+      resultDisplay.style.display = 'block';
+      resultDisplay.innerHTML = `<h3>Kuis selesai!</h3><p>Skor kamu: ${score} dari ${quizData.length}</p>`;
+    }
+
+    function startTimer() {
+      const timer = setInterval(() => {
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          endQuiz();
+        } else {
+          timeLeft--;
+          const minutes = Math.floor(timeLeft / 60);
+          const seconds = timeLeft % 60;
+          timerDisplay.textContent = `Waktu: ${minutes.toString().padStart(2,'0')}:${seconds.toString().padStart(2,'0')}`;
+        }
+      }, 1000);
+      return timer;
+    }
+
+    nextBtn.addEventListener('click', checkAnswer);
+
+    loadQuestion();
+    const timer = startTimer();
+  </script>
+
+</body>
+</html>
